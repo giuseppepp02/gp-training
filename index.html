@@ -9,6 +9,27 @@
   <meta name="apple-mobile-web-app-title" content="GP Training" />
   <title>GP Training Log & Timer — S&C Client App</title>
 
+  <!-- Inizializzazione Tema Sincrona (Zero Flash al caricamento) -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('gp_training_theme') || 'dark';
+        var root = document.documentElement;
+        if (savedTheme === 'light') {
+          root.classList.remove('dark');
+          root.classList.add('light');
+        } else {
+          root.classList.remove('light');
+          root.classList.add('dark');
+        }
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', savedTheme === 'light' ? '#F3F4F6' : '#090A0D');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Google Fonts: Inter & JetBrains Mono per numeri tabellari -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -95,6 +116,34 @@
       --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
     }
 
+    html.light {
+      /* Surface Layering (Light Mode High-Contrast) */
+      --bg-canvas: #F3F4F6;
+      --bg-surface-1: #FFFFFF;
+      --bg-surface-2: #E5E7EB;
+      --bg-elevated: #D1D5DB;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+
+      /* Text Hierarchy (WCAG AA/AAA Compliant) */
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-inverse: #FFFFFF;
+
+      /* Brand & Semantic Accents */
+      --accent-primary: #E11D48;
+      --accent-primary-hover: #BE123C;
+      --accent-primary-soft: rgba(225, 29, 72, 0.10);
+      --accent-success: #047857;
+      --accent-success-soft: rgba(4, 120, 87, 0.12);
+      --accent-warning: #B45309;
+      --accent-warning-soft: rgba(180, 83, 9, 0.12);
+
+      /* Borders & Dividers */
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+    }
+
     * {
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
@@ -106,6 +155,7 @@
       font-family: var(--font-sans);
       overscroll-behavior-y: contain;
       padding-top: env(safe-area-inset-top);
+      transition: background-color 200ms ease, color 200ms ease;
     }
 
     .tabular-nums {
@@ -131,6 +181,10 @@
       background-color: var(--bg-surface-1);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
+    }
+
+    html.light .surface-card {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
 
     .surface-inset {
@@ -187,7 +241,7 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-xs sm:text-base font-extrabold tracking-tight text-txtPrimary truncate">GP Training</h1>
+            <h1 class="text-xs sm:text-base font-extrabold tracking-tight text-txtPrimary truncate">GP Training Log</h1>
             <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-success-soft)] text-emeraldGym">
               OFFLINE READY
             </span>
@@ -197,11 +251,11 @@
       </div>
 
       <!-- Cronometro Seduta + Azioni Rapide (Tutti >= 44x44px) -->
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="sessionTimerBtn" onclick="toggleSessionTimer()"
           aria-label="Avvia o metti in pausa il cronometro della seduta"
           title="Avvia/Pausa cronometro seduta"
-          class="touch-target flex items-center gap-1.5 px-2.5 sm:px-3 rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-xs font-mono font-bold tabular-nums">
+          class="touch-target flex items-center gap-1.5 px-2 sm:px-3 rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-xs font-mono font-bold tabular-nums">
           <span id="sessionTimerDot" class="w-2 h-2 rounded-full bg-txtMuted shrink-0"></span>
           <span id="sessionTimerDisplay">00:00</span>
         </button>
@@ -216,6 +270,20 @@
           <span class="sm:hidden">.xlsx</span>
         </label>
         <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleFileUpload(event)" />
+
+        <button id="themeToggleBtn" onclick="toggleTheme()"
+          aria-label="Passa a tema chiaro o scuro"
+          title="Cambia tema (Chiaro / Scuro)"
+          class="touch-target flex items-center justify-center rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-txtSecondary hover:text-txtPrimary">
+          <!-- Icona Sole (visibile in Dark Mode) -->
+          <svg id="themeIconSun" class="w-5 h-5 text-amberGym" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Icona Luna (visibile in Light Mode) -->
+          <svg id="themeIconMoon" class="w-5 h-5 hidden text-txtPrimary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
 
         <button onclick="openModal('rpeModal')"
           aria-label="Apri scala di autoregolazione RPE e RIR"
@@ -744,7 +812,7 @@
      * 1. COSTANTI & CONFIGURAZIONE TEMPLATE EXCEL PRO GP
      *************************************************************************/
     const STORAGE_KEY = 'gp_training_app_state_v1';
-
+    const THEME_STORAGE_KEY = 'gp_training_theme';
     const WEEK_META = [
       { num: 1, label: 'W1', phase: 'Accumulo', cols: { sets: 'H', reps: 'I', kg: 'J', rir: 'K' } },
       { num: 2, label: 'W2', phase: 'Progressione', cols: { sets: 'L', reps: 'M', kg: 'N', rir: 'O' } },
@@ -847,6 +915,7 @@
      * 3. INIZIALIZZAZIONE, EVENTI TASTIERA & PWA MANIFEST DINAMICO
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
+      syncThemeUI();
       registerDynamicPWA();
       setupDragAndDrop();
       setupKeyboardShortcuts();
@@ -854,40 +923,115 @@
       renderAll();
     });
 
+    function registerDynamicPWA() {
+      try {
+        // Genera icona app 192x192 su canvas per installazione su Home Screen
+        const canvas = document.createElement('canvas');
+        canvas.width = 192;
+        canvas.height = 192;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#090A0D';
+          ctx.fillRect(0, 0, 192, 192);
+          ctx.fillStyle = '#E11D48';
+          ctx.beginPath();
+          ctx.roundRect(20, 20, 152, 152, 34);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 72px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('GP', 96, 100);
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = iconUrl;
+          document.head.appendChild(appleIcon);
+
+          const manifest = {
+            name: 'GP Training Log & Timer',
+            short_name: 'GP Training',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#090A0D',
+            theme_color: '#E11D48',
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: 'image/png' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        }
+      } catch (e) {
+        console.warn('Manifest PWA dinamico non disponibile in questo contesto:', e);
+      }
+    }
+
     function setupKeyboardShortcuts() {
       document.addEventListener('keydown', (e) => {
+        // Chiudi eventuali modali aperte con ESC
         if (e.key === 'Escape') {
-          ['swapModal', 'rpeModal', 'cueModal'].forEach(closeModal);
+          ['swapModal', 'rpeModal', 'cueModal'].forEach(id => closeModal(id));
+          return;
+        }
+
+        // Avvia/Pausa timer recupero con Barra Spaziatrice fuori dagli input
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        const isTyping = ['input', 'textarea', 'select', 'button'].includes(tag);
+        const anyModalOpen = ['swapModal', 'rpeModal', 'cueModal'].some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+
+        if (e.code === 'Space' && !isTyping && !anyModalOpen && appState.hasData) {
+          e.preventDefault();
+          toggleRestTimer();
         }
       });
     }
 
-    function registerDynamicPWA() {
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isCurrentlyLight = root.classList.contains('light');
+      const nextTheme = isCurrentlyLight ? 'dark' : 'light';
+
+      if (nextTheme === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light');
+      } else {
+        root.classList.remove('light');
+        root.classList.add('dark');
+      }
+
       try {
-        const manifest = {
-          name: 'GP Training Log & Timer',
-          short_name: 'GP Training',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#090A0D',
-          theme_color: '#090A0D',
-          icons: [
-            {
-              src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#E11D48"/><text x="96" y="122" font-family="Arial,sans-serif" font-weight="900" font-size="84" fill="#FFFFFF" text-anchor="middle">GP</text></svg>'
-              ),
-              sizes: '192x192',
-              type: 'image/svg+xml'
-            }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {
-        console.warn('PWA manifest non registrato:', e);
+        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      } catch (e) {}
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', nextTheme === 'light' ? '#F3F4F6' : '#090A0D');
+      }
+
+      syncThemeUI();
+      showToast(nextTheme === 'light' ? 'Tema Chiaro attivato' : 'Tema Scuro attivato', 'info');
+    }
+
+    function syncThemeUI() {
+      const isLight = document.documentElement.classList.contains('light');
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      if (!sunIcon || !moonIcon) return;
+
+      if (isLight) {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
       }
     }
 
