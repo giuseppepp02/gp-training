@@ -2,8 +2,8 @@
 <html lang="it" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0D0F12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090A0D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GP Training" />
@@ -22,18 +22,21 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['var(--font-sans)'],
+            mono: ['var(--font-mono)'],
           },
           colors: {
-            obsidian: '#0D0F12',
-            surface: '#161A20',
-            surfaceHover: '#1E232B',
-            borderSubtle: '#262C36',
-            crimson: '#E11D48',
-            crimsonHover: '#BE123C',
-            emeraldGym: '#10B981',
-            amberGym: '#F59E0B',
+            canvas: 'var(--bg-canvas)',
+            surface1: 'var(--bg-surface-1)',
+            surface2: 'var(--bg-surface-2)',
+            elevated: 'var(--bg-elevated)',
+            txtPrimary: 'var(--text-primary)',
+            txtSecondary: 'var(--text-secondary)',
+            txtMuted: 'var(--text-muted)',
+            crimson: 'var(--accent-primary)',
+            crimsonHover: 'var(--accent-primary-hover)',
+            emeraldGym: 'var(--accent-success)',
+            amberGym: 'var(--accent-warning)',
           }
         }
       }
@@ -44,19 +47,98 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
+    :root {
+      /* Surface Layering (Dark Mode High-Contrast) */
+      --bg-canvas: #090A0D;
+      --bg-surface-1: #12151B;
+      --bg-surface-2: #191D26;
+      --bg-elevated: #222733;
+      --bg-glass: rgba(18, 21, 27, 0.94);
+
+      /* Text Hierarchy (WCAG AA/AAA Compliant) */
+      --text-primary: #F8FAFC;
+      --text-secondary: #A1AAB8;
+      --text-muted: #7B8494;
+      --text-inverse: #090A0D;
+
+      /* Brand & Semantic Accents */
+      --accent-primary: #E11D48;
+      --accent-primary-hover: #BE123C;
+      --accent-primary-soft: rgba(225, 29, 72, 0.14);
+      --accent-success: #10B981;
+      --accent-success-soft: rgba(16, 185, 129, 0.14);
+      --accent-warning: #F59E0B;
+      --accent-warning-soft: rgba(245, 158, 11, 0.14);
+
+      /* Borders & Dividers */
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Spacing Scale (Base 4px) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+
+      /* Radii & Ergonomics */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --touch-target-min: 44px;
+      --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
     * {
       -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
+
     body {
-      background-color: #0D0F12;
-      color: #F3F4F6;
-      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top);
     }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Nascondi scrollbar orizzontali mantendo lo scroll fluido */
+
+    /* Micro-interazioni e Focus Accessibile */
+    button, label[role="button"], input, select {
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), color var(--transition-fast);
+    }
+
+    button:focus-visible, label[role="button"]:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .touch-target {
+      min-height: var(--touch-target-min);
+      min-width: var(--touch-target-min);
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    .surface-inset {
+      background-color: var(--bg-surface-2);
+      border-radius: var(--radius-md);
+    }
+
+    /* Scrollbar orizzontali nascoste ma fluide */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -64,7 +146,8 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Input numerici senza freccette di default */
+
+    /* Input numerici puliti */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -73,52 +156,60 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
+
+    /* Safe Area bottom per barra timer sticky */
+    .safe-bottom-bar {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
     @keyframes pulseBorder {
-      0%, 100% { border-color: #E11D48; box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
-      50% { border-color: #F59E0B; box-shadow: 0 0 24px 4px rgba(225, 29, 72, 0.55); }
+      0%, 100% { border-color: var(--accent-primary); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { border-color: var(--accent-warning); box-shadow: 0 -4px 24px 2px rgba(225, 29, 72, 0.5); }
     }
     .timer-alert-pulse {
       animation: pulseBorder 0.9s infinite ease-in-out;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-obsidian text-gray-100 selection:bg-crimson selection:text-white">
+<body class="min-h-screen flex flex-col bg-canvas text-txtPrimary selection:bg-crimson selection:text-white">
 
-  <!-- TOAST / NOTIFICATION BANNER -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastContainer" role="status" aria-live="polite"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
-  <!-- HEADER COMPATTO STICKY -->
-  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-borderSubtle">
-    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 bg-[var(--bg-glass)] backdrop-blur-md border-b border-[var(--border-subtle)]">
+    <div class="max-w-4xl mx-auto px-2.5 sm:px-5 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
       <!-- Brand + Atleta -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-rose-700 flex items-center justify-center shrink-0 shadow-lg shadow-crimson/20 font-black text-white tracking-tighter text-sm">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-crimson to-rose-700 flex items-center justify-center shrink-0 shadow-lg shadow-crimson/20 font-black text-white tracking-tighter text-xs sm:text-sm select-none">
           GP
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">GP Training Log</h1>
-            <span id="offlineBadge" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emeraldGym/15 text-emeraldGym border border-emeraldGym/30">
+            <h1 class="text-xs sm:text-base font-extrabold tracking-tight text-txtPrimary truncate">GP Training</h1>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-success-soft)] text-emeraldGym">
               OFFLINE READY
             </span>
           </div>
-          <p id="headerAthleteName" class="text-xs text-gray-400 truncate">Nessun file caricato</p>
+          <p id="headerAthleteName" class="text-[11px] sm:text-xs text-txtSecondary truncate">Nessun file caricato</p>
         </div>
       </div>
 
-      <!-- Cronometro Seduta + Azioni Rapide -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Cronometro Durata Seduta -->
-        <button id="sessionTimerBtn" onclick="toggleSessionTimer()" title="Avvia/Pausa cronometro seduta"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-borderSubtle hover:border-gray-600 transition text-xs font-mono font-bold tabular-nums">
-          <span id="sessionTimerDot" class="w-2 h-2 rounded-full bg-gray-500"></span>
+      <!-- Cronometro Seduta + Azioni Rapide (Tutti >= 44x44px) -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="sessionTimerBtn" onclick="toggleSessionTimer()"
+          aria-label="Avvia o metti in pausa il cronometro della seduta"
+          title="Avvia/Pausa cronometro seduta"
+          class="touch-target flex items-center gap-1.5 px-2.5 sm:px-3 rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-xs font-mono font-bold tabular-nums">
+          <span id="sessionTimerDot" class="w-2 h-2 rounded-full bg-txtMuted shrink-0"></span>
           <span id="sessionTimerDisplay">00:00</span>
         </button>
 
-        <!-- Bottone Carica XLSX -->
-        <label for="excelFileInput"
-          class="cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimsonHover active:scale-95 transition text-white text-xs font-bold shadow-md shadow-crimson/20">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <label for="excelFileInput" role="button" tabindex="0"
+          onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('excelFileInput').click()"
+          class="touch-target cursor-pointer flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-xl bg-crimson hover:bg-crimsonHover active:scale-95 text-white text-xs font-extrabold shadow-md shadow-crimson/25">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           <span class="hidden sm:inline">Carica .xlsx</span>
@@ -126,67 +217,69 @@
         </label>
         <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleFileUpload(event)" />
 
-        <!-- Bottone Scala RPE/RIR -->
-        <button onclick="openModal('rpeModal')" title="Scala Autoregolazione RPE / RIR"
-          class="p-2 rounded-xl bg-surface border border-borderSubtle hover:border-gray-500 text-gray-300 hover:text-white transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="openModal('rpeModal')"
+          aria-label="Apri scala di autoregolazione RPE e RIR"
+          title="Scala Autoregolazione RPE / RIR"
+          class="touch-target flex items-center justify-center rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-txtSecondary hover:text-txtPrimary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>
       </div>
     </div>
 
-    <!-- BARRA NAVIGAZIONE TABS PRINCIPALI -->
-    <nav class="max-w-4xl mx-auto px-3 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-borderSubtle/60">
-      <button onclick="switchTab('workout')" id="tab-workout"
-        class="tab-btn flex-1 sm:flex-none px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-crimson text-white whitespace-nowrap transition">
+    <!-- BARRA NAVIGAZIONE TABS PRINCIPALI (Senza flex-1 per evitare sovrapposizioni su mobile) -->
+    <nav role="tablist" aria-label="Sezioni applicazione"
+      class="max-w-4xl mx-auto px-2.5 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth border-t border-[var(--border-subtle)]">
+      <button role="tab" aria-selected="true" aria-controls="view-workout" onclick="switchTab('workout')" id="tab-workout"
+        class="tab-btn touch-target shrink-0 px-3.5 text-xs sm:text-sm font-bold border-b-2 border-crimson text-txtPrimary whitespace-nowrap">
         Allenamento
       </button>
-      <button onclick="switchTab('logbook')" id="tab-logbook"
-        class="tab-btn flex-1 sm:flex-none px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
-        Logbook & sRPE
+      <button role="tab" aria-selected="false" aria-controls="view-logbook" onclick="switchTab('logbook')" id="tab-logbook"
+        class="tab-btn touch-target shrink-0 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-txtSecondary hover:text-txtPrimary whitespace-nowrap">
+        Logbook &amp; sRPE
       </button>
-      <button onclick="switchTab('volume')" id="tab-volume"
-        class="tab-btn flex-1 sm:flex-none px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
-        Volume & MEV/MRV
+      <button role="tab" aria-selected="false" aria-controls="view-volume" onclick="switchTab('volume')" id="tab-volume"
+        class="tab-btn touch-target shrink-0 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-txtSecondary hover:text-txtPrimary whitespace-nowrap">
+        Volume &amp; MEV/MRV
       </button>
-      <button onclick="switchTab('athlete')" id="tab-athlete"
-        class="tab-btn flex-1 sm:flex-none px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
-        Anagrafica & 1RM
+      <button role="tab" aria-selected="false" aria-controls="view-athlete" onclick="switchTab('athlete')" id="tab-athlete"
+        class="tab-btn touch-target shrink-0 px-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-txtSecondary hover:text-txtPrimary whitespace-nowrap">
+        Anagrafica &amp; 1RM
       </button>
     </nav>
   </header>
 
   <!-- MAIN CONTENT -->
-  <main id="mainContent" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-4 pb-36">
+  <main id="mainContent" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-4 pb-52">
 
-    <!-- SCHERMATA DI BENVENUTO / DROPZONE (visibile se non ci sono dati caricati) -->
+    <!-- SCHERMATA DI BENVENUTO / DROPZONE -->
     <section id="emptyStateSection" class="my-4">
       <div id="dropZone"
-        class="rounded-2xl bg-surface border-2 border-dashed border-borderSubtle hover:border-crimson/70 transition p-6 sm:p-10 text-center flex flex-col items-center justify-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-crimson/15 border border-crimson/30 flex items-center justify-center text-crimson">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        class="surface-card border-2 border-dashed border-[var(--border-strong)] hover:border-crimson p-6 sm:p-10 text-center flex flex-col items-center justify-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-[var(--accent-primary-soft)] flex items-center justify-center text-crimson">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
-        <div class="max-w-lg space-y-1.5">
-          <h2 class="text-lg sm:text-xl font-extrabold text-white">Carica il tuo Template Excel Pro GP</h2>
-          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-            Trascina qui o seleziona <span class="text-gray-200 font-semibold">Template_Programmazione_Allenamento_Pro_GP_500_Esercizi.xlsx</span>.
-            L'app estrae automaticamente anagrafica, massimali, 5 settimane, sedute A–E, database 500 esercizi e timer di recupero. Tutto resta salvato offline sul tuo dispositivo.
+        <div class="max-w-lg space-y-2">
+          <h2 class="text-lg sm:text-xl font-extrabold text-txtPrimary">Carica il tuo Template Excel Pro GP</h2>
+          <p class="text-xs sm:text-sm text-txtSecondary leading-relaxed">
+            Trascina qui o seleziona <span class="text-txtPrimary font-semibold">Template_Programmazione_Allenamento_Pro_GP_500_Esercizi.xlsx</span>.
+            L'app estrae anagrafica, massimali, 5 settimane, sedute A–E, database 500 esercizi e timer di recupero. Tutto resta salvato offline sul tuo dispositivo.
           </p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <label for="excelFileInput"
-            class="cursor-pointer px-5 py-3 rounded-xl bg-crimson hover:bg-crimsonHover active:scale-95 transition text-white text-sm font-bold shadow-lg shadow-crimson/25 flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <label for="excelFileInput" role="button" tabindex="0"
+            class="touch-target cursor-pointer px-5 py-3 rounded-xl bg-crimson hover:bg-crimsonHover active:scale-95 text-white text-sm font-extrabold shadow-lg shadow-crimson/25 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             Seleziona File .xlsx
           </label>
           <button onclick="loadDemoSchedule()"
-            class="px-5 py-3 rounded-xl bg-surfaceHover hover:bg-gray-800 border border-borderSubtle text-gray-200 text-sm font-bold transition flex items-center gap-2">
-            <svg class="w-4 h-4 text-amberGym" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            class="touch-target px-5 py-3 rounded-xl bg-surface2 hover:bg-elevated active:scale-95 text-txtPrimary text-sm font-bold flex items-center gap-2">
+            <svg class="w-4 h-4 text-amberGym" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
             Carica Scheda Demo
@@ -198,66 +291,69 @@
     <!-- =================================================================== -->
     <!-- VISTA 1: ALLENAMENTO                                                -->
     <!-- =================================================================== -->
-    <section id="view-workout" class="hidden space-y-4">
+    <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout" class="hidden space-y-4">
 
-      <!-- Selettore Settimane (1..5) -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-3 space-y-3">
+      <!-- Selettore Settimane & Sedute (Surface Layering pulito) -->
+      <div class="surface-card p-3.5 space-y-3.5">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Settimana Mesociclo</span>
-          <span id="weekPhaseBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-crimson/15 text-crimson border border-crimson/30">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-txtSecondary">Settimana Mesociclo</span>
+          <span id="weekPhaseBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-crimson">
             W1 • Accumulo
           </span>
         </div>
         <div id="weekSelector" class="grid grid-cols-5 gap-1.5"></div>
 
-        <!-- Selettore Sedute (A..E) -->
-        <div class="pt-1 border-t border-borderSubtle/70">
+        <div class="pt-3 border-t border-[var(--border-subtle)]">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Seduta di Allenamento</span>
-            <span id="sessionFocusLabel" class="text-xs font-semibold text-gray-300 truncate max-w-[60%]">—</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-txtSecondary">Seduta di Allenamento</span>
+            <span id="sessionFocusLabel" class="text-xs font-semibold text-txtPrimary truncate max-w-[62%]">—</span>
           </div>
           <div id="sessionSelector" class="grid grid-cols-5 gap-1.5"></div>
         </div>
       </div>
 
       <!-- Barra Avanzamento Seduta + Tonnellaggio Live -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div>
+      <div class="surface-card p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span id="progressText" class="text-sm font-extrabold text-white tabular-nums">0 / 0 serie completate</span>
-              <span id="progressPercent" class="text-xs font-mono font-bold text-emeraldGym tabular-nums">0%</span>
+              <span id="progressText" class="text-sm font-extrabold text-txtPrimary tabular-nums">0 / 0 serie</span>
+              <span id="progressPercent" class="text-xs font-mono font-extrabold text-emeraldGym tabular-nums">0%</span>
             </div>
-            <p id="sessionTitleFull" class="text-xs text-gray-400 mt-0.5 truncate">Seleziona una seduta</p>
+            <p id="sessionTitleFull" class="text-xs text-txtSecondary mt-0.5 truncate">Seleziona una seduta</p>
           </div>
           <div class="text-right shrink-0">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Volume Tonnellaggio</div>
-            <div id="tonnageDisplay" class="text-sm sm:text-base font-mono font-extrabold text-white tabular-nums">0 kg</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-txtSecondary">Tonnellaggio</div>
+            <div id="tonnageDisplay" class="text-base sm:text-lg font-mono font-black text-txtPrimary tabular-nums">0 kg</div>
           </div>
         </div>
-        <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-borderSubtle">
+        <div class="w-full h-2.5 bg-surface2 rounded-full overflow-hidden">
           <div id="progressBarFill" class="h-full bg-gradient-to-r from-crimson to-emeraldGym transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Lista Card Esercizi -->
-      <div id="exercisesContainer" class="space-y-3.5"></div>
+      <div id="exercisesContainer" class="space-y-4"></div>
 
       <!-- Azioni Fine Seduta -->
       <div id="finishWorkoutBar" class="hidden pt-2 flex flex-col sm:flex-row gap-2.5">
         <button onclick="switchTab('logbook')"
-          class="flex-1 py-3.5 px-4 rounded-2xl bg-emeraldGym hover:bg-emerald-600 text-obsidian font-extrabold text-sm shadow-lg shadow-emeraldGym/20 transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          class="touch-target flex-1 py-3.5 px-4 rounded-2xl bg-emeraldGym hover:bg-emerald-500 active:scale-[0.99] text-[var(--text-inverse)] font-extrabold text-sm shadow-lg shadow-emeraldGym/20 flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Concludi Seduta & Compila sRPE
         </button>
         <button onclick="copyWhatsAppReport()"
-          class="py-3.5 px-4 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-gray-200 font-bold text-sm transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4 text-emeraldGym" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          class="touch-target py-3.5 px-4 rounded-2xl bg-surface1 hover:bg-surface2 border border-[var(--border-strong)] active:scale-[0.99] text-txtPrimary font-bold text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-emeraldGym" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
           Copia Report Coach
+        </button>
+        <button onclick="resetCurrentSessionSets()"
+          class="touch-target py-3.5 px-4 rounded-2xl bg-surface1 hover:bg-surface2 text-txtSecondary hover:text-crimson font-semibold text-xs flex items-center justify-center gap-1.5">
+          Azzera Spunte
         </button>
       </div>
     </section>
@@ -265,43 +361,43 @@
     <!-- =================================================================== -->
     <!-- VISTA 2: LOGBOOK & sRPE                                             -->
     <!-- =================================================================== -->
-    <section id="view-logbook" class="hidden space-y-4">
+    <section id="view-logbook" role="tabpanel" aria-labelledby="tab-logbook" class="hidden space-y-4">
 
       <!-- Card Diario Seduta Corrente (sRPE) -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="surface-card p-4 sm:p-5 space-y-4">
         <div class="flex items-start justify-between gap-2">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-crimson">Foglio 5 • Diario Sedute</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Feedback Post-Seduta & Session-RPE</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-txtPrimary">Feedback Post-Seduta & Session-RPE</h2>
           </div>
-          <span id="logbookSessionBadge" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle text-xs font-mono font-bold text-gray-300">
+          <span id="logbookSessionBadge" class="px-2.5 py-1 rounded-lg bg-surface2 text-xs font-mono font-bold text-txtPrimary">
             W1 • Seduta A
           </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <!-- Durata Minuti -->
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Durata Seduta (min)</label>
+          <div class="surface-inset p-3.5">
+            <label for="logDuration" class="block text-[11px] font-bold uppercase text-txtSecondary mb-1.5">Durata Seduta (min)</label>
             <div class="flex items-center gap-2">
-              <input id="logDuration" type="number" min="1" max="300" value="60" oninput="updateLogbookEntry()"
-                class="w-full bg-surface border border-borderSubtle rounded-lg px-3 py-2 text-base font-mono font-bold text-white focus:border-crimson focus:outline-none tabular-nums" />
-              <button onclick="syncDurationFromTimer()" title="Importa da cronometro"
-                class="px-2.5 py-2 rounded-lg bg-surfaceHover border border-borderSubtle text-xs font-bold text-gray-300 hover:text-white shrink-0">
+              <input id="logDuration" type="number" min="1" max="300" value="60" onfocus="this.select()" oninput="updateLogbookEntry()"
+                class="touch-target w-full bg-canvas border border-[var(--border-strong)] rounded-xl px-3 text-base font-mono font-bold text-txtPrimary focus:border-crimson focus:outline-none tabular-nums" />
+              <button onclick="syncDurationFromTimer()" title="Importa durata dal cronometro"
+                class="touch-target px-3 rounded-xl bg-elevated hover:bg-crimson hover:text-white text-xs font-bold text-txtPrimary shrink-0">
                 Sync
               </button>
             </div>
           </div>
 
           <!-- Session RPE (1-10) -->
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-bold uppercase text-gray-400">Session-RPE (1–10)</label>
-              <span id="logRpeValueBadge" class="text-sm font-mono font-extrabold text-crimson tabular-nums">8</span>
+          <div class="surface-inset p-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="logSrpe" class="text-[11px] font-bold uppercase text-txtSecondary">Session-RPE (1–10)</label>
+              <span id="logRpeValueBadge" class="text-base font-mono font-black text-crimson tabular-nums">8</span>
             </div>
             <input id="logSrpe" type="range" min="1" max="10" step="0.5" value="8" oninput="updateLogbookEntry()"
-              class="w-full accent-crimson cursor-pointer mt-2" />
-            <div class="flex justify-between text-[10px] text-gray-500 font-mono mt-1">
+              class="w-full h-7 accent-crimson cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-txtSecondary font-mono mt-1">
               <span>1 Facile</span>
               <span>5 Mod.</span>
               <span>8 Duro</span>
@@ -310,20 +406,20 @@
           </div>
 
           <!-- Carico Interno AU -->
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3 flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase text-gray-400">Carico Interno (AU)</span>
-            <div class="flex items-baseline justify-between mt-1">
+          <div class="surface-inset p-3.5 flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase text-txtSecondary">Carico Interno (AU)</span>
+            <div class="flex items-baseline justify-between mt-2">
               <span id="logInternalLoad" class="text-2xl font-mono font-black text-emeraldGym tabular-nums">480</span>
-              <span class="text-xs text-gray-400 font-mono">Durata × sRPE</span>
+              <span class="text-xs text-txtSecondary font-mono">Durata × sRPE</span>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-300 mb-1">Qualità Esecuzione Tecnica</label>
+            <label for="logTechQuality" class="block text-xs font-bold text-txtSecondary mb-1.5">Qualità Esecuzione Tecnica</label>
             <select id="logTechQuality" onchange="updateLogbookEntry()"
-              class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:border-crimson focus:outline-none">
+              class="touch-target w-full bg-surface2 border border-[var(--border-subtle)] rounded-xl px-3 text-sm text-txtPrimary focus:border-crimson focus:outline-none">
               <option value="Ottima (TUT e ROM rispettati)">Ottima (TUT e ROM rispettati)</option>
               <option value="Buona (leggera fatica ultime serie)">Buona (leggera fatica ultime serie)</option>
               <option value="Discreta (da rivedere tecnica/carico)">Discreta (da rivedere tecnica/carico)</option>
@@ -331,23 +427,23 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-300 mb-1">Note / Sensazioni / Dolori</label>
+            <label for="logNotes" class="block text-xs font-bold text-txtSecondary mb-1.5">Note / Sensazioni / Dolori</label>
             <input id="logNotes" type="text" placeholder="Es. Ottimo pump, spalla ok, aumentare +2.5kg..." oninput="updateLogbookEntry()"
-              class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:border-crimson focus:outline-none" />
+              class="touch-target w-full bg-surface2 border border-[var(--border-subtle)] rounded-xl px-3 text-sm text-txtPrimary placeholder:text-txtMuted focus:border-crimson focus:outline-none" />
           </div>
         </div>
 
         <div class="flex flex-wrap gap-2.5 pt-2">
           <button onclick="copyWhatsAppReport()"
-            class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-emeraldGym hover:bg-emerald-600 text-obsidian font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            class="touch-target flex-1 sm:flex-none px-4 py-3 rounded-xl bg-emeraldGym hover:bg-emerald-500 active:scale-95 text-[var(--text-inverse)] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
             Copia Riepilogo per WhatsApp
           </button>
           <button onclick="exportUpdatedExcel()"
-            class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-crimson hover:bg-crimsonHover text-white font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            class="touch-target flex-1 sm:flex-none px-4 py-3 rounded-xl bg-crimson hover:bg-crimsonHover active:scale-95 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             Esporta Excel Aggiornato (.xlsx)
@@ -355,38 +451,38 @@
         </div>
       </div>
 
-      <!-- Check-in Settimanale Readiness (Foglio 5 R6:R13) -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- Check-in Settimanale Readiness -->
+      <div class="surface-card p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-amberGym">Monitoraggio Settimanale</span>
-            <h3 class="text-base font-extrabold text-white">Check-in Readiness — Settimana <span id="readinessWeekLabel">1</span></h3>
+            <h3 class="text-base font-extrabold text-txtPrimary">Check-in Readiness — Settimana <span id="readinessWeekLabel">1</span></h3>
           </div>
           <div class="text-right">
-            <span class="text-[10px] font-bold uppercase text-gray-400 block">Indice Readiness</span>
+            <span class="text-[10px] font-bold uppercase text-txtSecondary block">Indice Readiness</span>
             <span id="readinessIndexDisplay" class="text-xl font-mono font-black text-emeraldGym tabular-nums">4.0 / 5.0</span>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Peso Medio (kg)</label>
-            <input id="chkWeight" type="number" step="0.1" placeholder="78.5" oninput="updateReadiness()"
-              class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white tabular-nums" />
+          <div class="surface-inset p-3">
+            <label for="chkWeight" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Peso Medio (kg)</label>
+            <input id="chkWeight" type="number" step="0.1" placeholder="78.5" onfocus="this.select()" oninput="updateReadiness()"
+              class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-3 text-sm font-mono font-bold text-txtPrimary tabular-nums" />
           </div>
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Passi Medi / Giorno</label>
-            <input id="chkSteps" type="number" step="100" placeholder="8500" oninput="updateReadiness()"
-              class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white tabular-nums" />
+          <div class="surface-inset p-3">
+            <label for="chkSteps" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Passi Medi / Giorno</label>
+            <input id="chkSteps" type="number" step="100" placeholder="8500" onfocus="this.select()" oninput="updateReadiness()"
+              class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-3 text-sm font-mono font-bold text-txtPrimary tabular-nums" />
           </div>
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Aderenza Piano (%)</label>
-            <input id="chkAdherence" type="number" min="0" max="100" value="100" oninput="updateReadiness()"
-              class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white tabular-nums" />
+          <div class="surface-inset p-3">
+            <label for="chkAdherence" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Aderenza Piano (%)</label>
+            <input id="chkAdherence" type="number" min="0" max="100" value="100" onfocus="this.select()" oninput="updateReadiness()"
+              class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-3 text-sm font-mono font-bold text-txtPrimary tabular-nums" />
           </div>
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Qualità Sonno (1–5)</label>
-            <select id="chkSleep" onchange="updateReadiness()" class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white">
+          <div class="surface-inset p-3">
+            <label for="chkSleep" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Qualità Sonno (1–5)</label>
+            <select id="chkSleep" onchange="updateReadiness()" class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-2.5 text-sm font-mono font-bold text-txtPrimary">
               <option value="5">5 - Eccellente</option>
               <option value="4" selected>4 - Buono</option>
               <option value="3">3 - Sufficiente</option>
@@ -394,9 +490,9 @@
               <option value="1">1 - Pessimo</option>
             </select>
           </div>
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Energia & Motivazione (1–5)</label>
-            <select id="chkEnergy" onchange="updateReadiness()" class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white">
+          <div class="surface-inset p-3">
+            <label for="chkEnergy" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Energia & Motivazione</label>
+            <select id="chkEnergy" onchange="updateReadiness()" class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-2.5 text-sm font-mono font-bold text-txtPrimary">
               <option value="5">5 - Al massimo</option>
               <option value="4" selected>4 - Alta</option>
               <option value="3">3 - Nella norma</option>
@@ -404,9 +500,9 @@
               <option value="1">1 - Esaurito</option>
             </select>
           </div>
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-            <label class="block text-[11px] font-bold text-gray-400 mb-1">Recupero & Articolazioni (1–5)</label>
-            <select id="chkRecovery" onchange="updateReadiness()" class="w-full bg-surface border border-borderSubtle rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white">
+          <div class="surface-inset p-3">
+            <label for="chkRecovery" class="block text-[11px] font-bold text-txtSecondary mb-1.5">Recupero & Articolazioni</label>
+            <select id="chkRecovery" onchange="updateReadiness()" class="touch-target w-full bg-canvas border border-[var(--border-subtle)] rounded-lg px-2.5 text-sm font-mono font-bold text-txtPrimary">
               <option value="5">5 - Zero DOMS/dolori</option>
               <option value="4" selected>4 - Ottimo recupero</option>
               <option value="3">3 - Leggeri DOMS</option>
@@ -418,9 +514,9 @@
       </div>
 
       <!-- Storico Sedute Loggate -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
-        <h3 class="text-sm font-extrabold text-white">Storico Diario Sedute (Mesociclo)</h3>
-        <div id="logbookHistoryList" class="space-y-2 text-xs text-gray-400">
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-extrabold text-txtPrimary">Storico Diario Sedute (Mesociclo)</h3>
+        <div id="logbookHistoryList" class="space-y-2 text-xs text-txtSecondary">
           Nessuna seduta registrata finora.
         </div>
       </div>
@@ -429,18 +525,18 @@
     <!-- =================================================================== -->
     <!-- VISTA 3: VOLUME & DASHBOARD MEV / MAV / MRV                         -->
     <!-- =================================================================== -->
-    <section id="view-volume" class="hidden space-y-4">
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
+    <section id="view-volume" role="tabpanel" aria-labelledby="tab-volume" class="hidden space-y-4">
+      <div class="surface-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-crimson">Foglio 3 • Analisi Landmarks</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Volume Settimanale per Distretto — Settimana <span id="volWeekLabel">1</span></h2>
-            <p class="text-xs text-gray-400">Calcolo serie effettive: <span class="font-mono text-gray-200">Dirette + 0.5 × Indirette</span> vs MEV / MAV / MRV</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-txtPrimary">Volume Settimanale per Distretto — Settimana <span id="volWeekLabel">1</span></h2>
+            <p class="text-xs text-txtSecondary">Serie effettive: <span class="font-mono text-txtPrimary">Dirette + 0.5 × Indirette</span> vs MEV / MAV / MRV</p>
           </div>
-          <div class="flex items-center gap-3 text-[11px] font-semibold">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amberGym inline-block"></span> &lt; MEV</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emeraldGym inline-block"></span> Ottimale (MEV–MAV)</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-crimson inline-block"></span> &gt; MRV</span>
+          <div class="flex items-center gap-3 text-[11px] font-semibold text-txtSecondary">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amberGym inline-block"></span> &lt; MEV</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emeraldGym inline-block"></span> MEV–MAV</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-crimson inline-block"></span> &gt; MRV</span>
           </div>
         </div>
 
@@ -451,48 +547,47 @@
     <!-- =================================================================== -->
     <!-- VISTA 4: ANAGRAFICA, VALUTAZIONE & 1RM                              -->
     <!-- =================================================================== -->
-    <section id="view-athlete" class="hidden space-y-4">
+    <section id="view-athlete" role="tabpanel" aria-labelledby="tab-athlete" class="hidden space-y-4">
 
       <!-- Profilo Atleta -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-crimson">Foglio 1 • Scheda Atleta</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Anagrafica & Valutazione Iniziale</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-txtPrimary">Anagrafica & Valutazione Iniziale</h2>
           </div>
-          <button onclick="openModal('rpeModal')" class="px-3 py-1.5 rounded-xl bg-obsidian border border-borderSubtle text-xs font-bold text-gray-200 hover:border-crimson transition">
+          <button onclick="openModal('rpeModal')"
+            class="touch-target px-3.5 rounded-xl bg-surface2 hover:bg-elevated text-xs font-bold text-txtPrimary">
             Scala RPE / RIR
           </button>
         </div>
 
         <div id="athleteProfileGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-        <div id="athleteNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-borderSubtle/70"></div>
+        <div id="athleteNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-[var(--border-subtle)]"></div>
       </div>
 
       <!-- Tabella Massimali & Zone di Carico -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-extrabold text-white">Massimali e1RM & Zone di Carico</h3>
-            <p class="text-xs text-gray-400">Media formule Epley & Brzycki • Modifica Carico o Reps per ricalcolare al volo</p>
-          </div>
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-txtPrimary">Massimali e1RM & Zone di Carico</h3>
+          <p class="text-xs text-txtSecondary">Media formule Epley & Brzycki • Modifica Carico o Reps per ricalcolare al volo</p>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="border-b border-borderSubtle text-[11px] uppercase text-gray-400">
-                <th class="py-2 pr-2 font-bold">Esercizio</th>
-                <th class="py-2 px-2 font-bold text-center">Test Kg</th>
-                <th class="py-2 px-2 font-bold text-center">Reps</th>
-                <th class="py-2 px-2 font-bold text-center text-white">e1RM</th>
-                <th class="py-2 px-2 font-bold text-center text-crimson">TM 90%</th>
-                <th class="py-2 px-2 font-bold text-center">85%</th>
-                <th class="py-2 px-2 font-bold text-center">75%</th>
-                <th class="py-2 pl-2 font-bold text-center">65%</th>
+              <tr class="border-b border-[var(--border-strong)] text-[11px] uppercase text-txtSecondary">
+                <th class="py-2.5 pr-2 font-bold">Esercizio</th>
+                <th class="py-2.5 px-2 font-bold text-center">Test Kg</th>
+                <th class="py-2.5 px-2 font-bold text-center">Reps</th>
+                <th class="py-2.5 px-2 font-bold text-center text-txtPrimary">e1RM</th>
+                <th class="py-2.5 px-2 font-bold text-center text-crimson">TM 90%</th>
+                <th class="py-2.5 px-2 font-bold text-center">85%</th>
+                <th class="py-2.5 px-2 font-bold text-center">75%</th>
+                <th class="py-2.5 pl-2 font-bold text-center">65%</th>
               </tr>
             </thead>
-            <tbody id="oneRmTableBody" class="divide-y divide-borderSubtle/60 font-mono tabular-nums"></tbody>
+            <tbody id="oneRmTableBody" class="divide-y divide-[var(--border-subtle)] font-mono tabular-nums"></tbody>
           </table>
         </div>
       </div>
@@ -501,80 +596,85 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- STICKY BOTTOM REST TIMER BAR                                          -->
+  <!-- STICKY BOTTOM REST TIMER BAR (Layout impilato mobile-first >= 44px)  -->
   <!-- ===================================================================== -->
-  <div id="restTimerBar" class="fixed bottom-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-lg border-t-2 border-borderSubtle transition-all duration-300 shadow-2xl">
-    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5">
+  <footer id="restTimerBar" role="region" aria-label="Timer di recupero"
+    class="fixed bottom-0 inset-x-0 z-50 bg-[var(--bg-glass)] backdrop-blur-lg border-t border-[var(--border-strong)] transition-all duration-300 shadow-2xl safe-bottom-bar">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 pt-2">
       <!-- Barra di avanzamento sottile top -->
-      <div class="w-full h-1 bg-obsidian rounded-full overflow-hidden mb-2">
+      <div class="w-full h-1 bg-surface2 rounded-full overflow-hidden mb-1.5">
         <div id="restProgressBar" class="h-full bg-crimson transition-all duration-200" style="width: 0%"></div>
       </div>
 
+      <!-- Riga 1: Info esercizio e stato a tutta larghezza (nessun troncamento estremo) -->
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="restExerciseLabel" class="text-xs font-extrabold text-txtPrimary truncate min-w-0">Timer Recupero Pronto</span>
+        <span id="restStatusLabel" aria-live="polite" class="text-[11px] font-medium text-txtSecondary shrink-0">Spunta una serie per avviare</span>
+      </div>
+
+      <!-- Riga 2: Countdown + Controlli Rapidi (>= 44x44px) -->
       <div class="flex items-center justify-between gap-2">
-        <!-- Info Timer & Countdown -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="restDisplayBox" class="px-3 py-1.5 rounded-xl bg-obsidian border border-borderSubtle font-mono text-xl sm:text-2xl font-black tracking-tight text-white tabular-nums">
-            01:30
-          </div>
-          <div class="min-w-0">
-            <div id="restExerciseLabel" class="text-xs font-bold text-white truncate">Timer Recupero Pronto</div>
-            <div id="restStatusLabel" class="text-[11px] text-gray-400 truncate">Spunta una serie per avviare in automatico</div>
-          </div>
+        <div id="restDisplayBox" aria-live="off"
+          class="px-3 py-1.5 rounded-xl bg-surface2 font-mono text-xl sm:text-2xl font-black tracking-tight text-txtPrimary tabular-nums border border-transparent shrink-0">
+          01:30
         </div>
 
-        <!-- Controlli Rapidi -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="adjustRestTimer(-15)" class="px-2.5 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-xs font-mono font-bold text-gray-200 active:scale-95 transition">
+          <button onclick="adjustRestTimer(-15)" aria-label="Sottrai 15 secondi"
+            class="touch-target px-2.5 sm:px-3 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95">
             -15s
           </button>
-          <button onclick="adjustRestTimer(15)" class="px-2.5 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-xs font-mono font-bold text-gray-200 active:scale-95 transition">
+          <button onclick="adjustRestTimer(15)" aria-label="Aggiungi 15 secondi"
+            class="touch-target px-2.5 sm:px-3 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95">
             +15s
           </button>
           <button id="restPlayPauseBtn" onclick="toggleRestTimer()"
-            class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimsonHover text-white text-xs font-extrabold active:scale-95 transition">
+            class="touch-target px-4 rounded-xl bg-crimson hover:bg-crimsonHover text-white text-xs font-extrabold active:scale-95 shadow-md shadow-crimson/25">
             Start
           </button>
-          <button onclick="resetRestTimer()" title="Azzera timer"
-            class="p-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-gray-400 hover:text-white transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button onclick="resetRestTimer()" aria-label="Azzera timer" title="Azzera timer"
+            class="touch-target flex items-center justify-center rounded-xl bg-surface2 hover:bg-elevated text-txtSecondary hover:text-txtPrimary active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Preset Rapidi -->
-      <div class="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-borderSubtle/50 overflow-x-auto no-scrollbar">
-        <span class="text-[10px] font-bold uppercase text-gray-500 mr-1">Preset:</span>
-        <button onclick="startRestTimer(60, 'Recupero Rapido 60s')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono font-bold text-gray-300">60s</button>
-        <button onclick="startRestTimer(90, 'Recupero 90s')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono font-bold text-gray-300">90s</button>
-        <button onclick="startRestTimer(120, 'Recupero 2:00')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono font-bold text-gray-300">2:00</button>
-        <button onclick="startRestTimer(150, 'Recupero 2:30')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono font-bold text-gray-300">2:30</button>
-        <button onclick="startRestTimer(180, 'Recupero Forza 3:00')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono font-bold text-gray-300">3:00</button>
+      <!-- Riga 3: Griglia 5 colonne per Preset Rapidi (>= 44px altezza touch) -->
+      <div class="grid grid-cols-5 gap-1.5 mt-2 pt-2 border-t border-[var(--border-subtle)]">
+        <button onclick="startRestTimer(60, 'Recupero Rapido 60s')" class="touch-target px-1 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95 text-center">60s</button>
+        <button onclick="startRestTimer(90, 'Recupero 90s')" class="touch-target px-1 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95 text-center">90s</button>
+        <button onclick="startRestTimer(120, 'Recupero 2:00')" class="touch-target px-1 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95 text-center">2:00</button>
+        <button onclick="startRestTimer(150, 'Recupero 2:30')" class="touch-target px-1 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95 text-center">2:30</button>
+        <button onclick="startRestTimer(180, 'Recupero Forza 3:00')" class="touch-target px-1 rounded-xl bg-surface2 hover:bg-elevated text-xs font-mono font-bold text-txtPrimary active:scale-95 text-center">3:00</button>
       </div>
     </div>
-  </div>
+  </footer>
 
   <!-- ===================================================================== -->
   <!-- MODALE 1: SOSTITUZIONE ESERCIZIO (DATABASE 500 ESERCIZI)              -->
   <!-- ===================================================================== -->
-  <div id="swapModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface border border-borderSubtle w-full max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
+  <div id="swapModal" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle"
+    onclick="if(event.target===this)closeModal('swapModal')"
+    class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-surface1 border border-[var(--border-strong)] w-full max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-crimson">Database 500 Esercizi</span>
-          <h3 class="text-base font-extrabold text-white">Sostituisci Esercizio</h3>
+          <h3 id="swapModalTitle" class="text-base font-extrabold text-txtPrimary">Sostituisci Esercizio</h3>
         </div>
-        <button onclick="closeModal('swapModal')" class="p-2 rounded-xl bg-obsidian text-gray-400 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="closeModal('swapModal')" aria-label="Chiudi modale"
+          class="touch-target flex items-center justify-center rounded-xl bg-surface2 text-txtSecondary hover:text-txtPrimary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-3 bg-obsidian border-b border-borderSubtle space-y-2">
+      <div class="p-3 bg-canvas border-b border-[var(--border-subtle)] space-y-2.5">
         <input id="swapSearchInput" type="text" placeholder="Cerca per nome, distretto (es. Petto, Dorso) o pattern..." oninput="filterSwapExercises()"
-          class="w-full bg-surface border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-crimson focus:outline-none" />
+          class="touch-target w-full bg-surface1 border border-[var(--border-strong)] rounded-xl px-3.5 text-sm text-txtPrimary placeholder:text-txtMuted focus:border-crimson focus:outline-none" />
         <div id="swapFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs"></div>
       </div>
 
@@ -585,15 +685,18 @@
   <!-- ===================================================================== -->
   <!-- MODALE 2: SCALA AUTOREGOLAZIONE RPE / RIR                             -->
   <!-- ===================================================================== -->
-  <div id="rpeModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderSubtle w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
+  <div id="rpeModal" role="dialog" aria-modal="true" aria-labelledby="rpeModalTitle"
+    onclick="if(event.target===this)closeModal('rpeModal')"
+    class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface1 border border-[var(--border-strong)] w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-crimson">Riferimento Rapido</span>
-          <h3 class="text-base font-extrabold text-white">Scala di Autoregolazione RPE / RIR</h3>
+          <h3 id="rpeModalTitle" class="text-base font-extrabold text-txtPrimary">Scala di Autoregolazione RPE / RIR</h3>
         </div>
-        <button onclick="closeModal('rpeModal')" class="p-2 rounded-xl bg-obsidian text-gray-400 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="closeModal('rpeModal')" aria-label="Chiudi modale"
+          class="touch-target flex items-center justify-center rounded-xl bg-surface2 text-txtSecondary hover:text-txtPrimary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -601,13 +704,13 @@
       <div class="p-4 overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm">
           <thead>
-            <tr class="border-b border-borderSubtle text-gray-400 uppercase text-[11px]">
+            <tr class="border-b border-[var(--border-strong)] text-txtSecondary uppercase text-[11px]">
               <th class="py-2 pr-2">RPE</th>
               <th class="py-2 px-2">RIR</th>
               <th class="py-2 pl-2">Descrizione Pratica</th>
             </tr>
           </thead>
-          <tbody id="rpeTableBody" class="divide-y divide-borderSubtle/60"></tbody>
+          <tbody id="rpeTableBody" class="divide-y divide-[var(--border-subtle)]"></tbody>
         </table>
       </div>
     </div>
@@ -616,12 +719,15 @@
   <!-- ===================================================================== -->
   <!-- MODALE 3: CUE BIOMECCANICI DETTAGLIO ESERCIZIO                        -->
   <!-- ===================================================================== -->
-  <div id="cueModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderSubtle w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-amberGym">Cue Biomeccanici & Setup</span>
-        <button onclick="closeModal('cueModal')" class="p-1.5 rounded-xl bg-obsidian text-gray-400 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <div id="cueModal" role="dialog" aria-modal="true" aria-labelledby="cueModalTitle"
+    onclick="if(event.target===this)closeModal('cueModal')"
+    class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface1 border border-[var(--border-strong)] w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <span id="cueModalTitle" class="text-[11px] font-bold uppercase tracking-wider text-amberGym">Cue Biomeccanici & Setup</span>
+        <button onclick="closeModal('cueModal')" aria-label="Chiudi modale"
+          class="touch-target flex items-center justify-center rounded-xl bg-surface2 text-txtSecondary hover:text-txtPrimary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -715,15 +821,11 @@
         D: { key: 'D', title: 'Seduta D', exercises: [] },
         E: { key: 'E', title: 'Seduta E', exercises: [] },
       },
-      // Tracciamento esecuzione: chiave `${week}_${session}_${exIdx}_${setIdx}`
       completedSets: {},
-      // Check-in settimanali: chiave `${week}`
       weeklyReadiness: {},
-      // Diario sedute sRPE: chiave `${week}_${session}`
       sessionLogs: {}
     };
 
-    // Stato Timer Recupero (non persistito per evitare drift)
     let restTimer = {
       totalSeconds: 90,
       remainingSeconds: 90,
@@ -732,25 +834,33 @@
       exerciseName: 'Timer Recupero Pronto'
     };
 
-    // Stato Cronometro Seduta
     let sessionStopwatch = {
       elapsedSeconds: 0,
       running: false,
       intervalId: null
     };
 
-    // Indice esercizio in corso di sostituzione
     let swapTarget = { sessionKey: 'A', exIndex: 0, selectedMuscle: 'Tutti' };
+    let resetConfirmPending = false;
 
     /*************************************************************************
-     * 3. INIZIALIZZAZIONE & PWA MANIFEST DINAMICO
+     * 3. INIZIALIZZAZIONE, EVENTI TASTIERA & PWA MANIFEST DINAMICO
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
       registerDynamicPWA();
       setupDragAndDrop();
+      setupKeyboardShortcuts();
       loadStateFromStorage();
       renderAll();
     });
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['swapModal', 'rpeModal', 'cueModal'].forEach(closeModal);
+        }
+      });
+    }
 
     function registerDynamicPWA() {
       try {
@@ -759,8 +869,8 @@
           short_name: 'GP Training',
           start_url: '.',
           display: 'standalone',
-          background_color: '#0D0F12',
-          theme_color: '#0D0F12',
+          background_color: '#090A0D',
+          theme_color: '#090A0D',
           icons: [
             {
               src: 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -787,13 +897,13 @@
       ['dragenter', 'dragover'].forEach(evt => {
         dz.addEventListener(evt, e => {
           e.preventDefault();
-          dz.classList.add('border-crimson', 'bg-surfaceHover');
+          dz.classList.add('border-crimson', 'bg-surface2');
         });
       });
       ['dragleave', 'drop'].forEach(evt => {
         dz.addEventListener(evt, e => {
           e.preventDefault();
-          dz.classList.remove('border-crimson', 'bg-surfaceHover');
+          dz.classList.remove('border-crimson', 'bg-surface2');
         });
       });
       dz.addEventListener('drop', e => {
@@ -826,7 +936,7 @@
     }
 
     /*************************************************************************
-     * 5. PARSING ESATTO FILE EXCEL (.XLSX) CON SHEETJS
+     * 5. PARSING FILE EXCEL (.XLSX) CON SHEETJS
      *************************************************************************/
     function handleFileUpload(event) {
       const file = event.target.files?.[0];
@@ -887,26 +997,22 @@
       const str = String(raw).trim().toLowerCase();
       if (!str) return 90;
 
-      // Formato "2:30" o "1:45"
       if (str.includes(':')) {
         const parts = str.split(':');
         const mins = parseInt(parts[0], 10) || 0;
         const secs = parseInt(parts[1], 10) || 0;
         return mins * 60 + secs || 90;
       }
-      // Formato "2'" o "2 min"
       if (str.includes("'") || str.includes('min')) {
         const num = parseFloat(str.replace(',', '.')) || 1.5;
         return Math.round(num * 60);
       }
-      // Formato "120\"" o "90s" o "120"
       const num = parseFloat(str.replace(/[^\d.]/g, ''));
       if (isNaN(num) || num <= 0) return 90;
       return num <= 10 ? Math.round(num * 60) : Math.round(num);
     }
 
     function parseWorkbookData(wb, fileName) {
-      // 1. Foglio 4_Database_Esercizi (righe 5..504)
       const dbSheet = wb.Sheets['4_Database_Esercizi'] || wb.Sheets[wb.SheetNames[3]];
       const database = [];
       const dbMapByName = {};
@@ -931,7 +1037,6 @@
         }
       }
 
-      // 2. Foglio 1_Anagrafica_e_Valutazione
       const anaSheet = wb.Sheets['1_Anagrafica_e_Valutazione'] || wb.Sheets[wb.SheetNames[0]];
       const athlete = {
         name: String(getCellVal(anaSheet, 'C5', 'Atleta GP')).trim() || 'Atleta GP',
@@ -951,7 +1056,6 @@
         coachNotes: String(getCellVal(anaSheet, 'G11', '—')).trim(),
       };
 
-      // Massimali (righe 16..23)
       const oneRMs = [];
       if (anaSheet) {
         for (let r = 16; r <= 23; r++) {
@@ -977,7 +1081,6 @@
         }
       }
 
-      // Scala RPE (righe 27..34)
       const rpeScale = [];
       if (anaSheet) {
         for (let r = 27; r <= 34; r++) {
@@ -988,7 +1091,6 @@
         }
       }
 
-      // 3. Foglio 2_Scheda_Mesociclo
       const planSheet = wb.Sheets['2_Scheda_Mesociclo'] || wb.Sheets[wb.SheetNames[1]];
       const sessions = {};
 
@@ -1052,7 +1154,6 @@
         };
       });
 
-      // Trova prima seduta con esercizi
       const firstActiveSession = SESSION_DEFS.find(s => sessions[s.key]?.exercises?.length > 0)?.key || 'A';
 
       appState = {
@@ -1226,18 +1327,19 @@
       emptySec.classList.add('hidden');
       headerName.textContent = `${appState.athlete.name} • ${appState.fileName}`;
 
-      // Mostra tab attiva
       ['workout', 'logbook', 'volume', 'athlete'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-${t}`);
-        if (t === appState.currentTab) {
+        const isActive = t === appState.currentTab;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) {
           view.classList.remove('hidden');
-          btn.classList.add('border-crimson', 'text-white', 'font-bold');
-          btn.classList.remove('border-transparent', 'text-gray-400', 'font-semibold');
+          btn.classList.add('border-crimson', 'text-txtPrimary', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-txtSecondary', 'font-semibold');
         } else {
           view.classList.add('hidden');
-          btn.classList.remove('border-crimson', 'text-white', 'font-bold');
-          btn.classList.add('border-transparent', 'text-gray-400', 'font-semibold');
+          btn.classList.remove('border-crimson', 'text-txtPrimary', 'font-bold');
+          btn.classList.add('border-transparent', 'text-txtSecondary', 'font-semibold');
         }
       });
 
@@ -1255,34 +1357,40 @@
       appState.currentTab = tabName;
       saveStateToStorage();
       renderAll();
+
+      const activeTabBtn = document.getElementById(`tab-${tabName}`);
+      if (activeTabBtn) {
+        activeTabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /*************************************************************************
-     * 8. VISTA 1: ALLENAMENTO & ESECUZIONE SERIE
+     * 8. VISTA 1: ALLENAMENTO & ESECUZIONE SERIE (ZERO RE-RENDER SU INPUT)
      *************************************************************************/
     function renderWorkoutView() {
       const wMeta = WEEK_META.find(w => w.num === appState.selectedWeek) || WEEK_META[0];
       document.getElementById('weekPhaseBadge').textContent = `${wMeta.label} • ${wMeta.phase}`;
 
-      // Render selettore settimane
+      // Render selettore settimane (>= 44px altezza touch)
       const weekSel = document.getElementById('weekSelector');
       weekSel.innerHTML = WEEK_META.map(w => {
         const active = w.num === appState.selectedWeek;
         return `
           <button onclick="selectWeek(${w.num})"
-            class="py-2 px-1 rounded-xl border text-center transition ${
+            aria-pressed="${active}"
+            class="touch-target py-2 px-1 rounded-xl text-center active:scale-95 ${
               active
-                ? 'bg-crimson border-crimson text-white font-extrabold shadow-md shadow-crimson/20'
-                : 'bg-obsidian border-borderSubtle text-gray-400 hover:text-white font-semibold'
+                ? 'bg-crimson text-white font-extrabold shadow-md shadow-crimson/25'
+                : 'bg-surface2 text-txtSecondary hover:text-txtPrimary font-semibold'
             }">
             <div class="text-xs sm:text-sm font-mono">${w.label}</div>
-            <div class="text-[9px] truncate px-0.5 opacity-85">${w.phase.split(' ')[0]}</div>
+            <div class="text-[10px] truncate px-0.5 opacity-90">${w.phase.split(' ')[0]}</div>
           </button>
         `;
       }).join('');
 
-      // Render selettore sedute A..E
+      // Render selettore sedute A..E (>= 44px altezza touch)
       const sessSel = document.getElementById('sessionSelector');
       sessSel.innerHTML = SESSION_DEFS.map(sDef => {
         const sessObj = appState.sessions[sDef.key];
@@ -1290,17 +1398,18 @@
         const active = sDef.key === appState.selectedSession;
         return `
           <button onclick="selectSession('${sDef.key}')"
-            class="relative py-2 px-1 rounded-xl border text-center transition ${
+            aria-pressed="${active}"
+            class="touch-target py-2 px-1 rounded-xl text-center active:scale-95 ${
               active
-                ? 'bg-white text-obsidian border-white font-black shadow-md'
+                ? 'bg-txtPrimary text-[var(--text-inverse)] font-black shadow-md'
                 : hasEx
-                  ? 'bg-obsidian border-borderSubtle text-gray-200 hover:border-gray-500 font-bold'
-                  : 'bg-obsidian/40 border-borderSubtle/40 text-gray-600 font-medium'
+                  ? 'bg-surface2 text-txtPrimary hover:bg-elevated font-bold'
+                  : 'bg-surface2/40 text-txtMuted font-medium'
             }">
             <div class="text-xs sm:text-sm font-mono">Sed. ${sDef.key}</div>
             <div class="flex items-center justify-center gap-1 mt-0.5">
-              <span class="w-1.5 h-1.5 rounded-full ${hasEx ? (active ? 'bg-crimson' : 'bg-emeraldGym') : 'bg-gray-700'}"></span>
-              <span class="text-[9px]">${hasEx ? `${sessObj.exercises.length} es.` : 'Vuota'}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${hasEx ? (active ? 'bg-crimson' : 'bg-emeraldGym') : 'bg-txtMuted'}"></span>
+              <span class="text-[10px]">${hasEx ? `${sessObj.exercises.length} es.` : 'Vuota'}</span>
             </div>
           </button>
         `;
@@ -1316,23 +1425,19 @@
 
       if (!currentSess || currentSess.exercises.length === 0) {
         container.innerHTML = `
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-8 text-center space-y-2">
-            <p class="text-sm font-bold text-gray-300">Nessun esercizio programmato in questa seduta.</p>
-            <p class="text-xs text-gray-500">Seleziona un'altra seduta dal selettore qui sopra.</p>
+          <div class="surface-card p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-txtPrimary">Nessun esercizio programmato in questa seduta.</p>
+            <p class="text-xs text-txtSecondary">Seleziona un'altra seduta dal selettore qui sopra.</p>
           </div>
         `;
         finishBar.classList.add('hidden');
-        updateSessionProgress(0, 0, 0);
+        recalculateWorkoutMetrics();
         return;
       }
 
       finishBar.classList.remove('hidden');
 
-      let totalSets = 0;
-      let doneSets = 0;
-      let totalTonnage = 0;
-
-      // Rileva superserie (es. B1 e B2 hanno stessa lettera iniziale 'B')
+      // Rileva superserie (es. D1 e D2)
       const letterCounts = {};
       currentSess.exercises.forEach(ex => {
         const letter = (ex.order || '').charAt(0).toUpperCase();
@@ -1345,32 +1450,28 @@
         const orderLetter = (ex.order || '').charAt(0).toUpperCase();
         const isSuperset = orderLetter && letterCounts[orderLetter] > 1;
 
+        let completedInEx = 0;
         let setsRowsHtml = '';
+
         for (let s = 0; s < numSets; s++) {
-          totalSets++;
           const setKey = `${appState.selectedWeek}_${appState.selectedSession}_${exIdx}_${s}`;
           const savedSet = appState.completedSets[setKey] || {};
           const isDone = !!savedSet.done;
+          if (isDone) completedInEx++;
+
           const actualKg = savedSet.kg !== undefined ? savedSet.kg : (weekData.kg || '');
           const actualReps = savedSet.reps !== undefined ? savedSet.reps : (parseFirstNumber(weekData.reps) || '');
 
-          if (isDone) {
-            doneSets++;
-            const k = parseFloat(String(actualKg).replace(',', '.')) || 0;
-            const r = parseFloat(String(actualReps).replace(',', '.')) || 0;
-            totalTonnage += k * r;
-          }
-
           setsRowsHtml += `
-            <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 p-2 rounded-xl border transition ${
+            <div class="grid grid-cols-12 items-center gap-2 p-2 rounded-xl transition ${
               isDone
-                ? 'bg-emeraldGym/10 border-emeraldGym/40'
-                : 'bg-obsidian/90 border-borderSubtle/80'
+                ? 'bg-[var(--accent-success-soft)] border border-emeraldGym/40'
+                : 'bg-surface2 border border-transparent'
             }">
               <!-- Numero Serie -->
               <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
-                <span class="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold ${
-                  isDone ? 'bg-emeraldGym text-obsidian' : 'bg-surface text-gray-300 border border-borderSubtle'
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold ${
+                  isDone ? 'bg-emeraldGym text-[var(--text-inverse)]' : 'bg-elevated text-txtPrimary'
                 }">
                   ${s + 1}
                 </span>
@@ -1378,38 +1479,41 @@
 
               <!-- Target Prescritto -->
               <div class="col-span-4 sm:col-span-4 text-xs">
-                <div class="font-mono font-bold text-gray-200 tabular-nums">
-                  ${weekData.reps} <span class="text-gray-500">×</span> ${weekData.kg ? weekData.kg + 'kg' : 'BW'}
+                <div class="font-mono font-bold text-txtPrimary tabular-nums">
+                  ${weekData.reps} <span class="text-txtSecondary">×</span> ${weekData.kg ? weekData.kg + 'kg' : 'BW'}
                 </div>
-                <div class="text-[10px] text-gray-400 font-mono">Target RIR ${weekData.rir || '2'}</div>
+                <div class="text-[11px] text-txtSecondary font-mono">Target RIR ${weekData.rir || '2'}</div>
               </div>
 
-              <!-- Input Kg Reali -->
+              <!-- Input Kg Reali (>= 44px touch) -->
               <div class="col-span-2 sm:col-span-3">
-                <label class="block text-[9px] uppercase font-bold text-gray-500 text-center">Kg</label>
-                <input type="text" inputmode="decimal" value="${actualKg}" placeholder="${weekData.kg || '0'}"
-                  onchange="updateSetValue('${setKey}', 'kg', this.value)"
-                  class="w-full bg-surface border border-borderSubtle focus:border-crimson rounded-lg py-1.5 px-1 text-center font-mono text-sm font-bold text-white tabular-nums focus:outline-none" />
+                <label for="kg_${setKey}" class="block text-[10px] uppercase font-bold text-txtSecondary text-center mb-0.5">Kg</label>
+                <input id="kg_${setKey}" type="text" inputmode="decimal" value="${actualKg}" placeholder="${weekData.kg || '0'}"
+                  onfocus="this.select()"
+                  oninput="updateSetValue('${setKey}', 'kg', this.value)"
+                  class="touch-target w-full bg-canvas border border-[var(--border-strong)] focus:border-crimson rounded-xl px-1 text-center font-mono text-sm font-extrabold text-txtPrimary tabular-nums focus:outline-none" />
               </div>
 
-              <!-- Input Reps Reali -->
+              <!-- Input Reps Reali (>= 44px touch) -->
               <div class="col-span-2 sm:col-span-2">
-                <label class="block text-[9px] uppercase font-bold text-gray-500 text-center">Reps</label>
-                <input type="number" inputmode="numeric" value="${actualReps}" placeholder="${parseFirstNumber(weekData.reps)}"
-                  onchange="updateSetValue('${setKey}', 'reps', this.value)"
-                  class="w-full bg-surface border border-borderSubtle focus:border-crimson rounded-lg py-1.5 px-1 text-center font-mono text-sm font-bold text-white tabular-nums focus:outline-none" />
+                <label for="reps_${setKey}" class="block text-[10px] uppercase font-bold text-txtSecondary text-center mb-0.5">Reps</label>
+                <input id="reps_${setKey}" type="number" inputmode="numeric" value="${actualReps}" placeholder="${parseFirstNumber(weekData.reps)}"
+                  onfocus="this.select()"
+                  oninput="updateSetValue('${setKey}', 'reps', this.value)"
+                  class="touch-target w-full bg-canvas border border-[var(--border-strong)] focus:border-crimson rounded-xl px-1 text-center font-mono text-sm font-extrabold text-txtPrimary tabular-nums focus:outline-none" />
               </div>
 
-              <!-- Bottone Check Serie + Auto-Timer -->
+              <!-- Bottone Check Serie (>= 44x44px) -->
               <div class="col-span-2 flex justify-end">
                 <button onclick="toggleSetComplete('${setKey}', ${exIdx})"
-                  aria-label="Completa serie ${s + 1}"
-                  class="w-11 h-10 sm:w-12 rounded-xl flex items-center justify-center font-black transition active:scale-90 ${
+                  aria-pressed="${isDone}"
+                  aria-label="Segna serie ${s + 1} di ${ex.name} come ${isDone ? 'non completata' : 'completata'}"
+                  class="touch-target w-12 rounded-xl flex items-center justify-center font-black active:scale-90 ${
                     isDone
-                      ? 'bg-emeraldGym text-obsidian shadow-md shadow-emeraldGym/30'
-                      : 'bg-surface hover:bg-surfaceHover border border-borderSubtle text-gray-400 hover:text-white'
+                      ? 'bg-emeraldGym text-[var(--text-inverse)] shadow-md shadow-emeraldGym/30'
+                      : 'bg-elevated hover:bg-crimson/20 text-txtSecondary hover:text-txtPrimary'
                   }">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </button>
@@ -1418,33 +1522,39 @@
           `;
         }
 
+        const allExDone = completedInEx === numSets;
+
         return `
-          <article class="bg-surface border ${isSuperset ? 'border-l-4 border-l-amberGym border-borderSubtle' : 'border-borderSubtle'} rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-lg">
+          <article class="surface-card ${isSuperset ? 'border-l-4 border-l-amberGym' : ''} p-3.5 sm:p-4 space-y-3 shadow-lg">
             <!-- Header Esercizio -->
             <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1 min-w-0">
+              <div class="space-y-1.5 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md bg-crimson text-white font-mono text-xs font-black">
                     ${ex.order}
                   </span>
-                  ${isSuperset ? `<span class="px-2 py-0.5 rounded-md bg-amberGym/15 text-amberGym border border-amberGym/30 text-[10px] font-extrabold uppercase">Superserie ${orderLetter}</span>` : ''}
-                  ${ex.primaryMuscle ? `<span class="px-2 py-0.5 rounded-md bg-obsidian border border-borderSubtle text-[11px] font-semibold text-gray-300">${ex.primaryMuscle}</span>` : ''}
-                  ${ex.resistanceCurve ? `<span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-obsidian text-[10px] text-gray-400">${ex.resistanceCurve}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${
+                    allExDone ? 'bg-[var(--accent-success-soft)] text-emeraldGym' : 'bg-surface2 text-txtSecondary'
+                  }">
+                    ${completedInEx}/${numSets} serie
+                  </span>
+                  ${isSuperset ? `<span class="px-2 py-0.5 rounded-md bg-[var(--accent-warning-soft)] text-amberGym text-[10px] font-extrabold uppercase">Superserie ${orderLetter}</span>` : ''}
+                  ${ex.primaryMuscle ? `<span class="px-2 py-0.5 rounded-md bg-surface2 text-[11px] font-semibold text-txtSecondary">${ex.primaryMuscle}</span>` : ''}
                 </div>
-                <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${ex.name}</h3>
+                <h3 class="text-base sm:text-lg font-extrabold text-txtPrimary leading-snug">${ex.name}</h3>
               </div>
 
-              <!-- Azioni Rapide Esercizio: Cue & Sostituisci -->
+              <!-- Azioni Rapide Esercizio (>= 44x44px) -->
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openCueModal(${exIdx})" title="Cue Biomeccanici"
-                  class="p-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-amberGym transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button onclick="openCueModal(${exIdx})" aria-label="Cue biomeccanici per ${ex.name}" title="Cue Biomeccanici"
+                  class="touch-target flex items-center justify-center rounded-xl bg-surface2 hover:bg-elevated text-amberGym active:scale-95">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                   </svg>
                 </button>
-                <button onclick="openSwapModal(${exIdx})" title="Sostituisci esercizio dal database"
-                  class="px-2.5 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle text-xs font-bold text-gray-300 hover:text-white transition flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5 text-crimson" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button onclick="openSwapModal(${exIdx})" aria-label="Sostituisci ${ex.name}" title="Sostituisci esercizio"
+                  class="touch-target px-3 rounded-xl bg-surface2 hover:bg-elevated text-xs font-bold text-txtPrimary active:scale-95 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-crimson" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                   </svg>
                   <span class="hidden sm:inline">Sostituisci</span>
@@ -1452,43 +1562,76 @@
               </div>
             </div>
 
-            <!-- Parametri Tecnici: TUT, Rest (cliccabile per avviare timer), Note -->
+            <!-- Parametri Tecnici: TUT, Rest (cliccabile >= 44px), Target -->
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle font-mono text-gray-300">
-                <strong class="text-gray-400">TUT:</strong> ${ex.tut || '2-0-X-0'}
+              <span class="px-2.5 py-2 rounded-xl bg-surface2 font-mono text-txtPrimary">
+                <strong class="text-txtSecondary">TUT:</strong> ${ex.tut || '2-0-X-0'}
               </span>
               <button onclick="startRestTimer(${ex.restSeconds}, '${escapeQuotes(ex.name)}')"
-                class="px-2.5 py-1 rounded-lg bg-crimson/15 hover:bg-crimson/25 border border-crimson/35 font-mono font-bold text-crimson flex items-center gap-1 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                class="touch-target px-3 rounded-xl bg-[var(--accent-primary-soft)] hover:bg-crimson/25 font-mono font-extrabold text-crimson flex items-center gap-1.5 active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Rest: ${formatSeconds(ex.restSeconds)}
               </button>
-              <span class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle font-mono text-gray-300">
-                <strong class="text-gray-400">Target:</strong> ${numSets}×${weekData.reps} @ RIR ${weekData.rir}
+              <span class="px-2.5 py-2 rounded-xl bg-surface2 font-mono text-txtPrimary">
+                <strong class="text-txtSecondary">Target:</strong> ${numSets}×${weekData.reps} @ RIR ${weekData.rir}
               </span>
             </div>
 
             ${ex.coachNotes ? `
-              <div class="px-3 py-2 rounded-xl bg-obsidian/70 border-l-2 border-crimson text-xs text-gray-300">
-                <span class="font-bold text-gray-400">Note Coach:</span> ${ex.coachNotes}
+              <div class="px-3 py-2.5 rounded-xl bg-surface2/70 border-l-2 border-crimson text-xs text-txtPrimary">
+                <span class="font-bold text-txtSecondary">Note Coach:</span> ${ex.coachNotes}
               </div>
             ` : ''}
 
-            <!-- Tabella Serie -->
-            <div class="space-y-1.5 pt-1">
+            <!-- Righe Serie -->
+            <div class="space-y-2 pt-1">
               ${setsRowsHtml}
             </div>
           </article>
         `;
       }).join('');
 
+      recalculateWorkoutMetrics();
+    }
+
+    function recalculateWorkoutMetrics() {
+      const currentSess = appState.sessions[appState.selectedSession];
+      if (!currentSess || !currentSess.exercises.length) {
+        updateSessionProgress(0, 0, 0);
+        return;
+      }
+
+      let totalSets = 0;
+      let doneSets = 0;
+      let totalTonnage = 0;
+
+      currentSess.exercises.forEach((ex, exIdx) => {
+        const weekData = ex.weeks[appState.selectedWeek] || { sets: 3, reps: '10', kg: '' };
+        const numSets = Math.max(1, parseInt(weekData.sets, 10) || 0);
+
+        for (let s = 0; s < numSets; s++) {
+          totalSets++;
+          const setKey = `${appState.selectedWeek}_${appState.selectedSession}_${exIdx}_${s}`;
+          const savedSet = appState.completedSets[setKey] || {};
+          if (savedSet.done) {
+            doneSets++;
+            const actualKg = savedSet.kg !== undefined ? savedSet.kg : (weekData.kg || '');
+            const actualReps = savedSet.reps !== undefined ? savedSet.reps : (parseFirstNumber(weekData.reps) || '');
+            const k = parseFloat(String(actualKg).replace(',', '.')) || 0;
+            const r = parseFloat(String(actualReps).replace(',', '.')) || 0;
+            totalTonnage += k * r;
+          }
+        }
+      });
+
       updateSessionProgress(doneSets, totalSets, totalTonnage);
     }
 
     function updateSessionProgress(done, total, tonnage) {
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      document.getElementById('progressText').textContent = `${done} / ${total} serie completate`;
+      document.getElementById('progressText').textContent = `${done} / ${total} serie`;
       document.getElementById('progressPercent').textContent = `${pct}%`;
       document.getElementById('progressBarFill').style.width = `${pct}%`;
       document.getElementById('tonnageDisplay').textContent = `${Math.round(tonnage).toLocaleString('it-IT')} kg`;
@@ -1506,13 +1649,14 @@
       renderAll();
     }
 
+    // Aggiorna stato e KPI senza ricostruire il DOM (preserva focus tastiera mobile)
     function updateSetValue(setKey, field, value) {
       if (!appState.completedSets[setKey]) {
         appState.completedSets[setKey] = { done: false };
       }
       appState.completedSets[setKey][field] = value;
       saveStateToStorage();
-      renderWorkoutView();
+      recalculateWorkoutMetrics();
     }
 
     function toggleSetComplete(setKey, exIdx) {
@@ -1531,18 +1675,33 @@
       const nextState = !appState.completedSets[setKey].done;
       appState.completedSets[setKey].done = nextState;
 
-      // Avvia automaticamente il cronometro seduta alla prima serie spuntata
       if (nextState && !sessionStopwatch.running && sessionStopwatch.elapsedSeconds === 0) {
         toggleSessionTimer();
       }
 
-      // Avvia in automatico il timer di recupero quando si spunta la serie
       if (nextState) {
         startRestTimer(ex.restSeconds || 90, ex.name);
       }
 
       saveStateToStorage();
       renderWorkoutView();
+    }
+
+    function resetCurrentSessionSets() {
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        showToast('Tocca di nuovo "Azzera Spunte" entro 4s per confermare.', 'info');
+        setTimeout(() => { resetConfirmPending = false; }, 4000);
+        return;
+      }
+      resetConfirmPending = false;
+      const prefix = `${appState.selectedWeek}_${appState.selectedSession}_`;
+      Object.keys(appState.completedSets).forEach(k => {
+        if (k.startsWith(prefix)) delete appState.completedSets[k];
+      });
+      saveStateToStorage();
+      renderWorkoutView();
+      showToast('Spunte della seduta corrente azzerate.', 'success');
     }
 
     /*************************************************************************
@@ -1630,18 +1789,24 @@
 
       if (restTimer.remainingSeconds === 0) {
         displayBox.classList.add('text-amberGym', 'border-amberGym');
-        displayBox.classList.remove('text-white');
-        statusLabel.textContent = 'RECUPERO TERMINATO! Pronto per la prossima serie';
+        displayBox.classList.remove('text-txtPrimary', 'border-transparent');
+        statusLabel.textContent = 'RECUPERO TERMINATO!';
+        statusLabel.classList.add('text-amberGym', 'font-bold');
+        statusLabel.classList.remove('text-txtSecondary');
         btn.textContent = 'Ripeti';
       } else if (restTimer.running) {
         displayBox.classList.remove('text-amberGym', 'border-amberGym');
-        displayBox.classList.add('text-white');
-        statusLabel.textContent = 'Recupero in corso...';
+        displayBox.classList.add('text-txtPrimary', 'border-transparent');
+        statusLabel.textContent = 'In corso...';
+        statusLabel.classList.remove('text-amberGym', 'font-bold');
+        statusLabel.classList.add('text-txtSecondary');
         btn.textContent = 'Pausa';
       } else {
         displayBox.classList.remove('text-amberGym', 'border-amberGym');
-        displayBox.classList.add('text-white');
+        displayBox.classList.add('text-txtPrimary', 'border-transparent');
         statusLabel.textContent = 'In pausa';
+        statusLabel.classList.remove('text-amberGym', 'font-bold');
+        statusLabel.classList.add('text-txtSecondary');
         btn.textContent = 'Start';
       }
     }
@@ -1650,12 +1815,10 @@
       document.getElementById('restTimerBar').classList.add('timer-alert-pulse');
       showToast('Recupero terminato! Via alla prossima serie!', 'info');
 
-      // Vibrazione mobile se supportata
       if (navigator.vibrate) {
         navigator.vibrate([250, 120, 250, 120, 400]);
       }
 
-      // Segnale acustico sintetizzato (Web Audio API - zero file esterni)
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -1685,7 +1848,7 @@
       const dot = document.getElementById('sessionTimerDot');
 
       if (sessionStopwatch.running) {
-        dot.classList.remove('bg-gray-500');
+        dot.classList.remove('bg-txtMuted', 'bg-amberGym');
         dot.classList.add('bg-emeraldGym', 'animate-pulse');
         clearInterval(sessionStopwatch.intervalId);
         sessionStopwatch.intervalId = setInterval(() => {
@@ -1728,8 +1891,8 @@
         const active = m.toLowerCase() === swapTarget.selectedMuscle.toLowerCase();
         return `
           <button onclick="setSwapMuscleFilter('${escapeQuotes(m)}')"
-            class="px-2.5 py-1 rounded-lg whitespace-nowrap font-bold transition ${
-              active ? 'bg-crimson text-white' : 'bg-surface text-gray-400 hover:text-white border border-borderSubtle'
+            class="touch-target px-3 rounded-xl whitespace-nowrap font-bold ${
+              active ? 'bg-crimson text-white' : 'bg-surface1 text-txtSecondary hover:text-txtPrimary'
             }">
             ${m}
           </button>
@@ -1758,22 +1921,22 @@
 
       const list = document.getElementById('swapResultsList');
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="p-6 text-center text-xs text-gray-400">Nessun esercizio trovato nel database.</div>`;
+        list.innerHTML = `<div class="p-6 text-center text-xs text-txtSecondary">Nessun esercizio trovato nel database.</div>`;
         return;
       }
 
       list.innerHTML = filtered.map(item => `
         <button onclick="applyExerciseSwap(${item.id})"
-          class="w-full text-left p-3 rounded-xl bg-obsidian hover:bg-surfaceHover border border-borderSubtle hover:border-crimson/60 transition flex items-center justify-between gap-3">
+          class="touch-target w-full text-left p-3.5 rounded-xl bg-surface2 hover:bg-elevated active:scale-[0.99] flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-sm font-bold text-white truncate">${item.name}</div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-gray-400">
-              <span class="text-crimson font-semibold">${item.primaryMuscle}</span>
+            <div class="text-sm font-bold text-txtPrimary truncate">${item.name}</div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-txtSecondary">
+              <span class="text-crimson font-bold">${item.primaryMuscle}</span>
               ${item.pattern ? `<span>• ${item.pattern}</span>` : ''}
               ${item.resistanceCurve ? `<span>• ${item.resistanceCurve}</span>` : ''}
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-surface border border-borderSubtle text-xs font-bold text-gray-200 shrink-0">
+          <span class="px-3 py-1.5 rounded-lg bg-canvas text-xs font-extrabold text-txtPrimary shrink-0">
             Scegli
           </span>
         </button>
@@ -1801,13 +1964,13 @@
     function openCueModal(exIdx) {
       const ex = appState.sessions[appState.selectedSession].exercises[exIdx];
       document.getElementById('cueModalContent').innerHTML = `
-        <h4 class="text-base font-extrabold text-white">${ex.name}</h4>
+        <h4 class="text-base font-extrabold text-txtPrimary">${ex.name}</h4>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <span class="px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-gray-300">Pattern: ${ex.pattern || '—'}</span>
-          <span class="px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-gray-300">Curva: ${ex.resistanceCurve || '—'}</span>
-          <span class="px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-gray-300">SFI: ${ex.sfi || 'Medio'}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-surface2 text-txtPrimary">Pattern: ${ex.pattern || '—'}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-surface2 text-txtPrimary">Curva: ${ex.resistanceCurve || '—'}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-surface2 text-txtPrimary">SFI: ${ex.sfi || 'Medio'}</span>
         </div>
-        <div class="p-3.5 rounded-xl bg-obsidian border border-borderSubtle text-gray-200 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-surface2 text-txtPrimary leading-relaxed">
           ${ex.cues || 'Nessun cue biomeccanico specificato.'}
         </div>
       `;
@@ -1836,7 +1999,6 @@
       document.getElementById('logTechQuality').value = entry.techQuality;
       document.getElementById('logNotes').value = entry.notes;
 
-      // Readiness settimanale
       const rData = appState.weeklyReadiness[appState.selectedWeek] || {
         weight: '',
         steps: '',
@@ -1855,23 +2017,22 @@
       const avgReadiness = ((Number(rData.sleep) + Number(rData.energy) + Number(rData.recovery)) / 3).toFixed(1);
       document.getElementById('readinessIndexDisplay').textContent = `${avgReadiness} / 5.0`;
 
-      // Storico sedute salvate
       const histKeys = Object.keys(appState.sessionLogs);
       const histContainer = document.getElementById('logbookHistoryList');
       if (histKeys.length === 0) {
-        histContainer.innerHTML = `<p class="text-xs text-gray-500">Compila i campi qui sopra per salvare automaticamente il feedback della seduta.</p>`;
+        histContainer.innerHTML = `<p class="text-xs text-txtSecondary">Compila i campi qui sopra per salvare automaticamente il feedback della seduta.</p>`;
       } else {
         histContainer.innerHTML = histKeys.map(k => {
           const item = appState.sessionLogs[k];
           const [w, s] = k.split('_');
           return `
-            <div class="p-3 rounded-xl bg-obsidian border border-borderSubtle flex flex-wrap items-center justify-between gap-2">
+            <div class="surface-inset p-3.5 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="font-mono font-bold text-white">Settimana ${w} • Seduta ${s}</span>
-                <span class="text-gray-400 ml-2">${item.techQuality}</span>
-                ${item.notes ? `<p class="text-gray-300 mt-0.5">"${item.notes}"</p>` : ''}
+                <span class="font-mono font-extrabold text-txtPrimary">Settimana ${w} • Seduta ${s}</span>
+                <span class="text-txtSecondary ml-2">${item.techQuality}</span>
+                ${item.notes ? `<p class="text-txtPrimary mt-1">"${item.notes}"</p>` : ''}
               </div>
-              <div class="font-mono font-bold text-emeraldGym">
+              <div class="font-mono font-extrabold text-emeraldGym">
                 ${item.duration} min × RPE ${item.srpe} = ${Math.round(item.duration * item.srpe)} AU
               </div>
             </div>
@@ -1918,7 +2079,7 @@
       saveStateToStorage();
     }
 
-    function copyWhatsAppReport() {
+    async function copyWhatsAppReport() {
       const w = appState.selectedWeek;
       const s = appState.selectedSession;
       const sess = appState.sessions[s];
@@ -1950,21 +2111,27 @@
       }
 
       const text = lines.join('\n');
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-
-      showToast('Report copiato negli appunti! Pronto da incollare su WhatsApp.', 'success');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast('Report copiato negli appunti! Pronto da incollare su WhatsApp.', 'success');
+      } catch (e) {
+        showToast('Impossibile copiare automaticamente. Riprova.', 'error');
+      }
     }
 
     function exportUpdatedExcel() {
       try {
         const wb = XLSX.utils.book_new();
 
-        // Foglio 1: Dati Esecuzione Reale Sedute
         const execRows = [
           ['Atleta', appState.athlete.name, 'Data Export', new Date().toLocaleDateString('it-IT')],
           [],
@@ -2000,7 +2167,6 @@
         const wsExec = XLSX.utils.aoa_to_sheet(execRows);
         XLSX.utils.book_append_sheet(wb, wsExec, 'Esecuzione_Reale');
 
-        // Foglio 2: Logbook sRPE & Readiness
         const logRows = [
           ['CHECK-IN SETTIMANALE READINESS'],
           ['Settimana', 'Peso (kg)', 'Passi Medi', 'Aderenza %', 'Sonno (1-5)', 'Energia (1-5)', 'Recupero (1-5)', 'Indice Readiness'],
@@ -2064,39 +2230,43 @@
 
         let statusColor = 'bg-emeraldGym';
         let statusText = 'Ottimale (MEV–MAV)';
-        let badgeClass = 'text-emeraldGym bg-emeraldGym/15 border-emeraldGym/30';
+        let badgeClass = 'text-emeraldGym bg-[var(--accent-success-soft)]';
 
         if (eff === 0) {
-          statusColor = 'bg-gray-600';
+          statusColor = 'bg-txtMuted';
           statusText = '0 serie';
-          badgeClass = 'text-gray-400 bg-obsidian border-borderSubtle';
+          badgeClass = 'text-txtSecondary bg-canvas';
         } else if (eff < lm.mev) {
           statusColor = 'bg-amberGym';
           statusText = 'Sotto MEV';
-          badgeClass = 'text-amberGym bg-amberGym/15 border-amberGym/30';
+          badgeClass = 'text-amberGym bg-[var(--accent-warning-soft)]';
         } else if (eff > lm.mrv) {
           statusColor = 'bg-crimson';
           statusText = 'Oltre MRV!';
-          badgeClass = 'text-crimson bg-crimson/15 border-crimson/30';
+          badgeClass = 'text-crimson bg-[var(--accent-primary-soft)]';
         }
 
         const barPct = Math.min(100, Math.round((eff / (lm.mrv + 4)) * 100));
 
         return `
-          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 space-y-2">
+          <div class="surface-inset p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-extrabold text-white">${lm.muscle}</span>
-              <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeClass}">${statusText}</span>
+              <span class="text-sm font-extrabold text-txtPrimary">${lm.muscle}</span>
+              <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${badgeClass}">${statusText}</span>
             </div>
-            <div class="flex items-baseline justify-between text-xs font-mono">
-              <span class="text-lg font-black text-white tabular-nums">${eff} <span class="text-xs font-normal text-gray-400">serie eff.</span></span>
-              <span class="text-gray-400">MEV ${lm.mev} • MAV ${lm.mav} • MRV ${lm.mrv}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-mono">
+              <span class="text-lg font-black text-txtPrimary tabular-nums whitespace-nowrap">${eff} <span class="text-xs font-normal text-txtSecondary">serie eff.</span></span>
+              <div class="flex items-center gap-1 text-[11px] text-txtSecondary whitespace-nowrap">
+                <span class="px-1.5 py-0.5 rounded bg-canvas">MEV ${lm.mev}</span>
+                <span class="px-1.5 py-0.5 rounded bg-canvas">MAV ${lm.mav}</span>
+                <span class="px-1.5 py-0.5 rounded bg-canvas">MRV ${lm.mrv}</span>
+              </div>
             </div>
-            <div class="w-full h-2 bg-surface rounded-full overflow-hidden">
+            <div class="w-full h-2 bg-canvas rounded-full overflow-hidden">
               <div class="h-full ${statusColor} transition-all duration-300" style="width: ${barPct}%"></div>
             </div>
-            <div class="text-[11px] text-gray-500 font-mono">
-              Dirette: ${dir} | Indirette: ${ind} (×0.5)
+            <div class="text-[11px] text-txtSecondary font-mono">
+              Dirette: ${dir} • Indirette: ${ind} (×0.5)
             </div>
           </div>
         `;
@@ -2135,9 +2305,9 @@
       ];
 
       document.getElementById('athleteProfileGrid').innerHTML = fields.map(f => `
-        <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5">
-          <div class="text-[10px] font-bold uppercase text-gray-500">${f.label}</div>
-          <div class="text-xs sm:text-sm font-bold text-white mt-0.5 truncate">${f.val || '—'}</div>
+        <div class="surface-inset p-3">
+          <div class="text-[10px] font-bold uppercase text-txtSecondary">${f.label}</div>
+          <div class="text-xs sm:text-sm font-bold text-txtPrimary mt-0.5 truncate">${f.val || '—'}</div>
         </div>
       `).join('');
 
@@ -2151,43 +2321,41 @@
       ];
 
       document.getElementById('athleteNotesGrid').innerHTML = noteFields.map(f => `
-        <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
-          <div class="text-[10px] font-bold uppercase text-gray-500">${f.label}</div>
-          <div class="text-xs text-gray-200 mt-0.5">${f.val || '—'}</div>
+        <div class="surface-inset p-3">
+          <div class="text-[10px] font-bold uppercase text-txtSecondary">${f.label}</div>
+          <div class="text-xs text-txtPrimary mt-0.5">${f.val || '—'}</div>
         </div>
       `).join('');
 
-      // Tabella Massimali 1RM
       const tbody = document.getElementById('oneRmTableBody');
       if (appState.oneRMs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-gray-500 font-sans">Nessun massimale inserito nel foglio 1.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-txtSecondary font-sans">Nessun massimale inserito nel foglio 1.</td></tr>`;
       } else {
         tbody.innerHTML = appState.oneRMs.map((row, idx) => `
           <tr>
-            <td class="py-2.5 pr-2 font-sans font-bold text-white">${row.exercise}</td>
+            <td class="py-2.5 pr-2 font-sans font-bold text-txtPrimary">${row.exercise}</td>
             <td class="py-2.5 px-1 text-center">
-              <input type="number" step="0.5" value="${row.testKg}" onchange="recalcOneRM(${idx}, 'testKg', this.value)"
-                class="w-16 bg-obsidian border border-borderSubtle rounded-lg py-1 px-1 text-center text-white font-bold" />
+              <input type="number" step="0.5" value="${row.testKg}" onfocus="this.select()" onchange="recalcOneRM(${idx}, 'testKg', this.value)"
+                class="touch-target w-16 bg-surface2 border border-[var(--border-strong)] rounded-lg px-1 text-center text-txtPrimary font-bold" />
             </td>
             <td class="py-2.5 px-1 text-center">
-              <input type="number" min="1" max="30" value="${row.testReps}" onchange="recalcOneRM(${idx}, 'testReps', this.value)"
-                class="w-12 bg-obsidian border border-borderSubtle rounded-lg py-1 px-1 text-center text-white font-bold" />
+              <input type="number" min="1" max="30" value="${row.testReps}" onfocus="this.select()" onchange="recalcOneRM(${idx}, 'testReps', this.value)"
+                class="touch-target w-12 bg-surface2 border border-[var(--border-strong)] rounded-lg px-1 text-center text-txtPrimary font-bold" />
             </td>
-            <td class="py-2.5 px-2 text-center font-black text-white">${row.e1rm} kg</td>
+            <td class="py-2.5 px-2 text-center font-black text-txtPrimary">${row.e1rm} kg</td>
             <td class="py-2.5 px-2 text-center font-bold text-crimson">${row.tm90} kg</td>
-            <td class="py-2.5 px-2 text-center text-gray-300">${row.p85} kg</td>
-            <td class="py-2.5 px-2 text-center text-gray-300">${row.p75} kg</td>
-            <td class="py-2.5 pl-2 text-center text-gray-400">${row.p65} kg</td>
+            <td class="py-2.5 px-2 text-center text-txtPrimary">${row.p85} kg</td>
+            <td class="py-2.5 px-2 text-center text-txtPrimary">${row.p75} kg</td>
+            <td class="py-2.5 pl-2 text-center text-txtSecondary">${row.p65} kg</td>
           </tr>
         `).join('');
       }
 
-      // Scala RPE Modal
       document.getElementById('rpeTableBody').innerHTML = appState.rpeScale.map(r => `
         <tr>
-          <td class="py-2 pr-2 font-mono font-black text-crimson">${r.rpe}</td>
-          <td class="py-2 px-2 font-mono font-bold text-white">${r.rir}</td>
-          <td class="py-2 pl-2 text-gray-300 text-xs">${r.desc}</td>
+          <td class="py-2.5 pr-2 font-mono font-black text-crimson">${r.rpe}</td>
+          <td class="py-2.5 px-2 font-mono font-bold text-txtPrimary">${r.rir}</td>
+          <td class="py-2.5 pl-2 text-txtPrimary text-xs">${r.desc}</td>
         </tr>
       `).join('');
     }
@@ -2226,23 +2394,25 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const borderClass =
-        type === 'success' ? 'border-emeraldGym text-emeraldGym' :
-        type === 'error' ? 'border-crimson text-crimson' :
-        'border-amberGym text-amberGym';
+        type === 'success' ? 'border-emeraldGym' :
+        type === 'error' ? 'border-crimson' :
+        'border-amberGym';
 
-      toast.className = `pointer-events-auto bg-surface/95 backdrop-blur-md border ${borderClass} rounded-xl px-4 py-3 shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-300`;
-      toast.innerHTML = `<span class="text-white">${message}</span>`;
+      toast.className = `pointer-events-auto bg-elevated/95 backdrop-blur-md border-l-4 ${borderClass} rounded-xl px-4 py-3 shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span class="text-txtPrimary">${message}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
